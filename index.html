@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TK达人开发信自动生成器</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --card2: #fafafa;
+    --accent: #ff2d55;
+    --accent2: #ff6b81;
+    --text: #1d1d1f;
+    --text2: #6e6e73;
+    --border: #e5e5ea;
+    --input-bg: #f5f5f7;
+    --tag-bg: #f0f0f5;
+    --success: #34c759;
+    --gradient: linear-gradient(135deg, #ff2d55, #ff6b35, #ff2d55);
+    --gradient2: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 50%, #f0f0f5 100%);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--gradient2);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 48px 20px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(255,45,85,0.06) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(255,107,53,0.04) 0%, transparent 50%);
+    animation: headerGlow 8s ease-in-out infinite;
+  }
+  @keyframes headerGlow {
+    0%,100% { transform: translate(0,0); }
+    50% { transform: translate(2%,1%); }
+  }
+  .header h1 {
+    font-size: 2.4rem;
+    font-weight: 700;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    letter-spacing: -0.02em;
+  }
+  .header .subtitle {
+    color: var(--text2);
+    margin-top: 8px;
+    font-size: 0.95rem;
+    position: relative;
+  }
+  .header .icon-row {
+    margin-top: 16px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    font-size: 1.6rem;
+    position: relative;
+  }
+
+  /* Container */
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* Form Card */
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 32px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .form-grid .full-width {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 768px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .full-width { grid-column: 1; }
+  }
+  .form-group { display:flex; flex-direction:column; gap:6px; }
+  .form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.2s;
+    outline: none;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,45,85,0.12);
+  }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .form-group select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a0a0a0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+  /* Country Selector */
+  .country-wrapper { position: relative; }
+  .country-wrapper input {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 0.95rem;
+    width: 100%;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .country-wrapper input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,45,85,0.12);
+  }
+  .country-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0 0 12px 12px;
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 100;
+    display: none;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+  }
+  .country-dropdown.show { display: block; }
+  .country-dropdown .option {
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .country-dropdown .option:hover,
+  .country-dropdown .option.highlight {
+    background: rgba(255,45,85,0.15);
+  }
+  .country-dropdown .option .lang-tag {
+    font-size: 0.75rem;
+    color: var(--accent2);
+    background: var(--tag-bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .country-dropdown .no-match {
+    padding: 12px 16px;
+    color: var(--text2);
+    text-align: center;
+    font-size: 0.85rem;
+  }
+
+  /* Generate Button */
+  .btn-generate {
+    background: var(--gradient);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 40px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.02em;
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-generate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(255,45,85,0.35);
+  }
+  .btn-generate:active { transform: translateY(0); }
+  .btn-generate:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .spinner {
+    display: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  .btn-genererate.loading .spinner { display: inline-block; }
+  .btn-generate.loading .btn-text { display: none; }
+
+  /* Results */
+  .results-area { display: none; }
+  .results-area.show { display: block; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 4px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px 20px;
+    background: transparent;
+    border: none;
+    color: var(--text2);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.25s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .tab-btn:hover:not(.active) {
+    color: var(--text);
+    background: rgba(0,0,0,0.04);
+  }
+
+  /* Result Cards */
+  .result-card {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .result-card.active { display: block; }
+  .result-card .inner {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 1024px) {
+    .result-card .inner { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .result-card .inner { grid-template-columns: 1fr; }
+  }
+  .lang-section h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lang-section h3 .flag { font-size: 1.2rem; }
+  .lang-section .content {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    line-height: 1.65;
+    min-height: 160px;
+    position: relative;
+    color: var(--text);
+  }
+  .lang-section .content.loading-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text2);
+    font-style: italic;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .copy-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .copy-btn.copied {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+  .lang-section {
+    position: relative;
+  }
+  .lang-section .content {
+    padding-right: 80px;
+  }
+
+  /* Badge */
+  .tier-badge {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.75rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: var(--tag-bg);
+    color: var(--accent2);
+    width: fit-content;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--success);
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    z-index: 999;
+    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .error-msg {
+    color: var(--accent);
+    font-size: 0.85rem;
+    margin-top: 4px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="icon-row">&#x1F4E7; &#x2728; &#x1F30D;</div>
+  <h1>TK达人开发信自动生成器</h1>
+  <p class="subtitle">3种风格 · 英文+本地语言 · 一键生成</p>
+</div>
+
+<div class="container">
+  <!-- Form -->
+  <div class="form-card">
+    <div class="form-grid">
+      <div class="form-group full-width">
+        <label>产品名称 + 卖点</label>
+        <textarea id="productInput" placeholder="例如：无线蓝牙耳机 - 续航48小时、IPX7防水、主动降噪"></textarea>
+      </div>
+      <div class="form-group">
+        <label>达人类型</label>
+        <select id="influencerType">
+          <option value="">请选择...</option>
+          <option value="Beauty">美妆</option>
+          <option value="Lifestyle">生活 / Vlog</option>
+          <option value="Mom & Baby">母婴</option>
+          <option value="Tech & Digital">数码 / 3C</option>
+          <option value="Fashion">时尚 / 穿搭</option>
+          <option value="Fitness & Health">健身 / 健康</option>
+          <option value="Food">美食</option>
+          <option value="Travel">旅行</option>
+          <option value="Pet">宠物</option>
+          <option value="Home & Decor">家居</option>
+          <option value="Education">教育 / 知识</option>
+          <option value="Gaming">游戏</option>
+          <option value="Automotive">汽车</option>
+          <option value="Finance">财经</option>
+          <option value="Entertainment">娱乐</option>
+          <option value="Sports">运动</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>达人粉丝量级</label>
+        <select id="followerTier">
+          <option value="">请选择...</option>
+          <option value="under 10K">1万以下 (Nano)</option>
+          <option value="10K - 100K">1万 - 10万 (Micro)</option>
+          <option value="over 100K">10万以上 (Macro)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>合作方式</label>
+        <select id="cooperationMethod">
+          <option value="">请选择...</option>
+          <option value="free sample">免费寄样 (Seeding)</option>
+          <option value="commission">佣金分成 (Affiliate/Commission)</option>
+          <option value="fixed fee">固定费用 (Fixed Fee)</option>
+          <option value="mixed">寄样 + 佣金 (Sample + Commission)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>目标国家</label>
+        <div class="country-wrapper" id="countryWrapper">
+          <input type="text" id="countryInput" placeholder="搜索国家..." autocomplete="off">
+          <div class="country-dropdown" id="countryDropdown"></div>
+        </div>
+        <span id="selectedCountryName" class="tier-badge" style="display:none;"></span>
+        <input type="hidden" id="selectedCountryLang">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-generate" id="btnGenerate" onclick="generate()">
+        <span class="btn-text">&#x2728; 生成开发信</span>
+        <div class="spinner"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-area" id="resultsArea">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="formal">&#x1F454; 正式</button>
+      <button class="tab-btn" data-tab="casual">&#x1F91D; 轻松</button>
+      <button class="tab-btn" data-tab="short">&#x26A1; 简短</button>
+    </div>
+
+    <div class="result-card active" id="card-formal">
+      <div class="inner">
+        <div class="lang-section">
+          <h3><span class="flag">&#x1F1EC;&#x1F1E7;</span> English</h3>
+          <div class="content" id="content-formal-en">点击生成按钮开始...</div>
+          <button class="copy-btn" onclick="copyContent('content-formal-en', this)">&#x1F4CB; 复制</button>
+        </div>
+        <div class="lang-section">
+          <h3><span class="flag">&#x1F1E8;&#x1F1F3;</span> 中文</h3>
+          <div class="content" id="content-formal-zh" class="loading-state">点击生成按钮开始...</div>
+          <button class="copy-btn" onclick="copyContent('content-formal-zh', this)">&#x1F4CB; 复制</button>
+        </div>
+        <div class="lang-section">
+          <h3><span class="flag" id="localFlag">&#x1F310;</span> <span id="localLangName">本地语言</span></h3>
+          <div class="content" id="content-formal-local">点击生成按钮开始...</div>
+          <button class="copy-btn" onclick="copyContent('content-formal-local', this)">&#x1F4CB; 复制</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card" id="card-casual">
+      <div class="inner">
+        <div class="lang-section">
+          <h3><span class="flag">&#x1F1EC;&#x1F1E7;</span> English</h3>
+          <div class="content" id="content-casual-en">点击生成按钮开始...</div>
+          <button class="copy-btn" onclick="copyContent('content-casual-en', this)">&#x1F4CB; 复制</button>
+        </div>
+        <div class="lang-section">
+          <h3><span class="flag">&#x1F1E8;&#x1F1F3;</span> 中文</h3>
+          <div class="content" id="content-casual-zh">点击生成按钮开始...</div>
+          <button class="copy-btn" onclick="copyContent('content-casual-zh', this)">&#x1F4CB; 复制</button>
+        </div>
+        <div class="lang-section">
+          <h3><span class="flag" id="localFlag2">&#x1F310;</span> <span id="localLangName2">本地语言</span></h3>
+          <div class="content" id="content-casual-local">点击生成按钮开始...</div>
+          <button class="copy-btn" onclick="copyContent('content-casual-local', this)">&#x1F4CB; 复制</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card" id="card-short">
+      <div class="inner">
+        <div class="lang-section">
+          <h3><span class="flag">&#x1F1EC;&#x1F1E7;</span> English</h3>
+          <div class="content" id="content-short-en">点击生成按钮开始...</div>
+          <button class="copy-btn" onclick="copyContent('content-short-en', this)">&#x1F4CB; 复制</button>
+        </div>
+        <div class="lang-section">
+          <h3><span class="flag">&#x1F1E8;&#x1F1F3;</span> 中文</h3>
+          <div class="content" id="content-short-zh">点击生成按钮开始...</div>
+          <button class="copy-btn" onclick="copyContent('content-short-zh', this)">&#x1F4CB; 复制</button>
+        </div>
+        <div class="lang-section">
+          <h3><span class="flag" id="localFlag3">&#x1F310;</span> <span id="localLangName3">本地语言</span></h3>
+          <div class="content" id="content-short-local">点击生成按钮开始...</div>
+          <button class="copy-btn" onclick="copyContent('content-short-local', this)">&#x1F4CB; 复制</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">&#x2705; 已复制到剪贴板</div>
+
+<script>
+// ============ 国家数据：全球所有国家（中文显示）及主要语言 ============
+const COUNTRIES = [
+  { nameCN:"埃塞俄比亚", nameEN:"Ethiopia", lang:"am", langName:"አማርኛ" },
+  { nameCN:"阿尔巴尼亚", nameEN:"Albania", lang:"sq", langName:"Shqip" },
+  { nameCN:"阿尔及利亚", nameEN:"Algeria", lang:"ar", langName:"العربية" },
+  { nameCN:"阿富汗", nameEN:"Afghanistan", lang:"fa", langName:"فارسی" },
+  { nameCN:"阿根廷", nameEN:"Argentina", lang:"es", langName:"Español" },
+  { nameCN:"阿联酋", nameEN:"United Arab Emirates", lang:"ar", langName:"العربية" },
+  { nameCN:"阿曼", nameEN:"Oman", lang:"ar", langName:"العربية" },
+  { nameCN:"阿塞拜疆", nameEN:"Azerbaijan", lang:"az", langName:"Azərbaycan" },
+  { nameCN:"埃及", nameEN:"Egypt", lang:"ar", langName:"العربية" },
+  { nameCN:"爱沙尼亚", nameEN:"Estonia", lang:"et", langName:"Eesti" },
+  { nameCN:"爱尔兰", nameEN:"Ireland", lang:"en", langName:"English" },
+  { nameCN:"安道尔", nameEN:"Andorra", lang:"ca", langName:"Català" },
+  { nameCN:"安哥拉", nameEN:"Angola", lang:"pt", langName:"Português" },
+  { nameCN:"安提瓜和巴布达", nameEN:"Antigua and Barbuda", lang:"en", langName:"English" },
+  { nameCN:"奥地利", nameEN:"Austria", lang:"de", langName:"Deutsch" },
+  { nameCN:"澳大利亚", nameEN:"Australia", lang:"en", langName:"English" },
+  { nameCN:"巴巴多斯", nameEN:"Barbados", lang:"en", langName:"English" },
+  { nameCN:"巴布亚新几内亚", nameEN:"Papua New Guinea", lang:"en", langName:"English" },
+  { nameCN:"巴哈马", nameEN:"Bahamas", lang:"en", langName:"English" },
+  { nameCN:"巴基斯坦", nameEN:"Pakistan", lang:"ur", langName:"اردو" },
+  { nameCN:"巴拉圭", nameEN:"Paraguay", lang:"es", langName:"Español" },
+  { nameCN:"巴勒斯坦", nameEN:"Palestine", lang:"ar", langName:"العربية" },
+  { nameCN:"巴林", nameEN:"Bahrain", lang:"ar", langName:"العربية" },
+  { nameCN:"巴拿马", nameEN:"Panama", lang:"es", langName:"Español" },
+  { nameCN:"巴西", nameEN:"Brazil", lang:"pt", langName:"Português" },
+  { nameCN:"白俄罗斯", nameEN:"Belarus", lang:"be", langName:"Беларуская" },
+  { nameCN:"保加利亚", nameEN:"Bulgaria", lang:"bg", langName:"Български" },
+  { nameCN:"贝宁", nameEN:"Benin", lang:"fr", langName:"Français" },
+  { nameCN:"比利时", nameEN:"Belgium", lang:"nl", langName:"Nederlands" },
+  { nameCN:"秘鲁", nameEN:"Peru", lang:"es", langName:"Español" },
+  { nameCN:"冰岛", nameEN:"Iceland", lang:"is", langName:"Íslenska" },
+  { nameCN:"波黑", nameEN:"Bosnia and Herzegovina", lang:"bs", langName:"Bosanski" },
+  { nameCN:"波兰", nameEN:"Poland", lang:"pl", langName:"Polski" },
+  { nameCN:"玻利维亚", nameEN:"Bolivia", lang:"es", langName:"Español" },
+  { nameCN:"伯利兹", nameEN:"Belize", lang:"en", langName:"English" },
+  { nameCN:"博茨瓦纳", nameEN:"Botswana", lang:"en", langName:"English" },
+  { nameCN:"不丹", nameEN:"Bhutan", lang:"dz", langName:"རྫོང་ཁ" },
+  { nameCN:"布基纳法索", nameEN:"Burkina Faso", lang:"fr", langName:"Français" },
+  { nameCN:"布隆迪", nameEN:"Burundi", lang:"fr", langName:"Français" },
+  { nameCN:"朝鲜", nameEN:"North Korea", lang:"ko", langName:"한국어" },
+  { nameCN:"赤道几内亚", nameEN:"Equatorial Guinea", lang:"es", langName:"Español" },
+  { nameCN:"丹麦", nameEN:"Denmark", lang:"da", langName:"Dansk" },
+  { nameCN:"德国", nameEN:"Germany", lang:"de", langName:"Deutsch" },
+  { nameCN:"东帝汶", nameEN:"Timor-Leste", lang:"pt", langName:"Português" },
+  { nameCN:"多哥", nameEN:"Togo", lang:"fr", langName:"Français" },
+  { nameCN:"多米尼加", nameEN:"Dominican Republic", lang:"es", langName:"Español" },
+  { nameCN:"多米尼克", nameEN:"Dominica", lang:"en", langName:"English" },
+  { nameCN:"俄罗斯", nameEN:"Russia", lang:"ru", langName:"Русский" },
+  { nameCN:"厄瓜多尔", nameEN:"Ecuador", lang:"es", langName:"Español" },
+  { nameCN:"厄立特里亚", nameEN:"Eritrea", lang:"ti", langName:"ትግርኛ" },
+  { nameCN:"法国", nameEN:"France", lang:"fr", langName:"Français" },
+  { nameCN:"梵蒂冈", nameEN:"Vatican City", lang:"it", langName:"Italiano" },
+  { nameCN:"菲律宾", nameEN:"Philippines", lang:"tl", langName:"Tagalog" },
+  { nameCN:"斐济", nameEN:"Fiji", lang:"en", langName:"English" },
+  { nameCN:"芬兰", nameEN:"Finland", lang:"fi", langName:"Suomi" },
+  { nameCN:"佛得角", nameEN:"Cape Verde", lang:"pt", langName:"Português" },
+  { nameCN:"冈比亚", nameEN:"Gambia", lang:"en", langName:"English" },
+  { nameCN:"刚果（布）", nameEN:"Congo", lang:"fr", langName:"Français" },
+  { nameCN:"刚果（金）", nameEN:"DR Congo", lang:"fr", langName:"Français" },
+  { nameCN:"哥伦比亚", nameEN:"Colombia", lang:"es", langName:"Español" },
+  { nameCN:"哥斯达黎加", nameEN:"Costa Rica", lang:"es", langName:"Español" },
+  { nameCN:"格林纳达", nameEN:"Grenada", lang:"en", langName:"English" },
+  { nameCN:"格鲁吉亚", nameEN:"Georgia", lang:"ka", langName:"ქართული" },
+  { nameCN:"古巴", nameEN:"Cuba", lang:"es", langName:"Español" },
+  { nameCN:"圭亚那", nameEN:"Guyana", lang:"en", langName:"English" },
+  { nameCN:"哈萨克斯坦", nameEN:"Kazakhstan", lang:"kk", langName:"Қазақ" },
+  { nameCN:"海地", nameEN:"Haiti", lang:"fr", langName:"Français" },
+  { nameCN:"韩国", nameEN:"South Korea", lang:"ko", langName:"한국어" },
+  { nameCN:"荷兰", nameEN:"Netherlands", lang:"nl", langName:"Nederlands" },
+  { nameCN:"黑山", nameEN:"Montenegro", lang:"sr", langName:"Српски" },
+  { nameCN:"洪都拉斯", nameEN:"Honduras", lang:"es", langName:"Español" },
+  { nameCN:"基里巴斯", nameEN:"Kiribati", lang:"en", langName:"English" },
+  { nameCN:"吉布提", nameEN:"Djibouti", lang:"fr", langName:"Français" },
+  { nameCN:"吉尔吉斯斯坦", nameEN:"Kyrgyzstan", lang:"ky", langName:"Кыргызча" },
+  { nameCN:"几内亚", nameEN:"Guinea", lang:"fr", langName:"Français" },
+  { nameCN:"几内亚比绍", nameEN:"Guinea-Bissau", lang:"pt", langName:"Português" },
+  { nameCN:"加拿大", nameEN:"Canada", lang:"en", langName:"English / Français" },
+  { nameCN:"加纳", nameEN:"Ghana", lang:"en", langName:"English" },
+  { nameCN:"加蓬", nameEN:"Gabon", lang:"fr", langName:"Français" },
+  { nameCN:"柬埔寨", nameEN:"Cambodia", lang:"km", langName:"ភាសាខ្មែរ" },
+  { nameCN:"捷克", nameEN:"Czech Republic", lang:"cs", langName:"Čeština" },
+  { nameCN:"津巴布韦", nameEN:"Zimbabwe", lang:"en", langName:"English" },
+  { nameCN:"喀麦隆", nameEN:"Cameroon", lang:"fr", langName:"Français" },
+  { nameCN:"卡塔尔", nameEN:"Qatar", lang:"ar", langName:"العربية" },
+  { nameCN:"科摩罗", nameEN:"Comoros", lang:"ar", langName:"العربية" },
+  { nameCN:"科特迪瓦", nameEN:"Ivory Coast", lang:"fr", langName:"Français" },
+  { nameCN:"科威特", nameEN:"Kuwait", lang:"ar", langName:"العربية" },
+  { nameCN:"克罗地亚", nameEN:"Croatia", lang:"hr", langName:"Hrvatski" },
+  { nameCN:"肯尼亚", nameEN:"Kenya", lang:"sw", langName:"Kiswahili" },
+  { nameCN:"拉脱维亚", nameEN:"Latvia", lang:"lv", langName:"Latviešu" },
+  { nameCN:"莱索托", nameEN:"Lesotho", lang:"en", langName:"English" },
+  { nameCN:"老挝", nameEN:"Laos", lang:"lo", langName:"ລາວ" },
+  { nameCN:"黎巴嫩", nameEN:"Lebanon", lang:"ar", langName:"العربية" },
+  { nameCN:"立陶宛", nameEN:"Lithuania", lang:"lt", langName:"Lietuvių" },
+  { nameCN:"利比里亚", nameEN:"Liberia", lang:"en", langName:"English" },
+  { nameCN:"利比亚", nameEN:"Libya", lang:"ar", langName:"العربية" },
+  { nameCN:"列支敦士登", nameEN:"Liechtenstein", lang:"de", langName:"Deutsch" },
+  { nameCN:"卢森堡", nameEN:"Luxembourg", lang:"fr", langName:"Français" },
+  { nameCN:"卢旺达", nameEN:"Rwanda", lang:"rw", langName:"Kinyarwanda" },
+  { nameCN:"罗马尼亚", nameEN:"Romania", lang:"ro", langName:"Română" },
+  { nameCN:"马达加斯加", nameEN:"Madagascar", lang:"mg", langName:"Malagasy" },
+  { nameCN:"马尔代夫", nameEN:"Maldives", lang:"dv", langName:"ދިވެހި" },
+  { nameCN:"马耳他", nameEN:"Malta", lang:"mt", langName:"Malti" },
+  { nameCN:"马拉维", nameEN:"Malawi", lang:"en", langName:"English" },
+  { nameCN:"马来西亚", nameEN:"Malaysia", lang:"ms", langName:"Bahasa Melayu" },
+  { nameCN:"马里", nameEN:"Mali", lang:"fr", langName:"Français" },
+  { nameCN:"马绍尔群岛", nameEN:"Marshall Islands", lang:"en", langName:"English" },
+  { nameCN:"毛里求斯", nameEN:"Mauritius", lang:"en", langName:"English" },
+  { nameCN:"毛里塔尼亚", nameEN:"Mauritania", lang:"ar", langName:"العربية" },
+  { nameCN:"美国", nameEN:"United States", lang:"en", langName:"English" },
+  { nameCN:"蒙古", nameEN:"Mongolia", lang:"mn", langName:"Монгол" },
+  { nameCN:"孟加拉国", nameEN:"Bangladesh", lang:"bn", langName:"বাংলা" },
+  { nameCN:"密克罗尼西亚", nameEN:"Micronesia", lang:"en", langName:"English" },
+  { nameCN:"缅甸", nameEN:"Myanmar", lang:"my", langName:"မြန်မာ" },
+  { nameCN:"摩尔多瓦", nameEN:"Moldova", lang:"ro", langName:"Română" },
+  { nameCN:"摩洛哥", nameEN:"Morocco", lang:"ar", langName:"العربية" },
+  { nameCN:"摩纳哥", nameEN:"Monaco", lang:"fr", langName:"Français" },
+  { nameCN:"莫桑比克", nameEN:"Mozambique", lang:"pt", langName:"Português" },
+  { nameCN:"墨西哥", nameEN:"Mexico", lang:"es", langName:"Español" },
+  { nameCN:"纳米比亚", nameEN:"Namibia", lang:"en", langName:"English" },
+  { nameCN:"南非", nameEN:"South Africa", lang:"en", langName:"English" },
+  { nameCN:"南苏丹", nameEN:"South Sudan", lang:"en", langName:"English" },
+  { nameCN:"瑙鲁", nameEN:"Nauru", lang:"en", langName:"English" },
+  { nameCN:"尼泊尔", nameEN:"Nepal", lang:"ne", langName:"नेपाली" },
+  { nameCN:"尼加拉瓜", nameEN:"Nicaragua", lang:"es", langName:"Español" },
+  { nameCN:"尼日尔", nameEN:"Niger", lang:"fr", langName:"Français" },
+  { nameCN:"尼日利亚", nameEN:"Nigeria", lang:"en", langName:"English" },
+  { nameCN:"挪威", nameEN:"Norway", lang:"no", langName:"Norsk" },
+  { nameCN:"帕劳", nameEN:"Palau", lang:"en", langName:"English" },
+  { nameCN:"葡萄牙", nameEN:"Portugal", lang:"pt", langName:"Português" },
+  { nameCN:"日本", nameEN:"Japan", lang:"ja", langName:"日本語" },
+  { nameCN:"瑞典", nameEN:"Sweden", lang:"sv", langName:"Svenska" },
+  { nameCN:"瑞士", nameEN:"Switzerland", lang:"de", langName:"Deutsch" },
+  { nameCN:"萨尔瓦多", nameEN:"El Salvador", lang:"es", langName:"Español" },
+  { nameCN:"萨摩亚", nameEN:"Samoa", lang:"sm", langName:"Gagana Samoa" },
+  { nameCN:"塞尔维亚", nameEN:"Serbia", lang:"sr", langName:"Српски" },
+  { nameCN:"塞拉利昂", nameEN:"Sierra Leone", lang:"en", langName:"English" },
+  { nameCN:"塞内加尔", nameEN:"Senegal", lang:"fr", langName:"Français" },
+  { nameCN:"塞浦路斯", nameEN:"Cyprus", lang:"el", langName:"Ελληνικά" },
+  { nameCN:"塞舌尔", nameEN:"Seychelles", lang:"en", langName:"English" },
+  { nameCN:"沙特阿拉伯", nameEN:"Saudi Arabia", lang:"ar", langName:"العربية" },
+  { nameCN:"圣多美和普林西比", nameEN:"Sao Tome and Principe", lang:"pt", langName:"Português" },
+  { nameCN:"圣基茨和尼维斯", nameEN:"Saint Kitts and Nevis", lang:"en", langName:"English" },
+  { nameCN:"圣卢西亚", nameEN:"Saint Lucia", lang:"en", langName:"English" },
+  { nameCN:"圣马力诺", nameEN:"San Marino", lang:"it", langName:"Italiano" },
+  { nameCN:"圣文森特和格林纳丁斯", nameEN:"Saint Vincent", lang:"en", langName:"English" },
+  { nameCN:"斯里兰卡", nameEN:"Sri Lanka", lang:"si", langName:"සිංහල" },
+  { nameCN:"斯洛伐克", nameEN:"Slovakia", lang:"sk", langName:"Slovenčina" },
+  { nameCN:"斯洛文尼亚", nameEN:"Slovenia", lang:"sl", langName:"Slovenščina" },
+  { nameCN:"斯威士兰", nameEN:"Eswatini", lang:"en", langName:"English" },
+  { nameCN:"苏丹", nameEN:"Sudan", lang:"ar", langName:"العربية" },
+  { nameCN:"苏里南", nameEN:"Suriname", lang:"nl", langName:"Nederlands" },
+  { nameCN:"所罗门群岛", nameEN:"Solomon Islands", lang:"en", langName:"English" },
+  { nameCN:"索马里", nameEN:"Somalia", lang:"so", langName:"Soomaali" },
+  { nameCN:"塔吉克斯坦", nameEN:"Tajikistan", lang:"tg", langName:"Тоҷикӣ" },
+  { nameCN:"泰国", nameEN:"Thailand", lang:"th", langName:"ไทย" },
+  { nameCN:"坦桑尼亚", nameEN:"Tanzania", lang:"sw", langName:"Kiswahili" },
+  { nameCN:"汤加", nameEN:"Tonga", lang:"to", langName:"lea faka-Tonga" },
+  { nameCN:"特立尼达和多巴哥", nameEN:"Trinidad and Tobago", lang:"en", langName:"English" },
+  { nameCN:"突尼斯", nameEN:"Tunisia", lang:"ar", langName:"العربية" },
+  { nameCN:"图瓦卢", nameEN:"Tuvalu", lang:"en", langName:"English" },
+  { nameCN:"土耳其", nameEN:"Turkey", lang:"tr", langName:"Türkçe" },
+  { nameCN:"土库曼斯坦", nameEN:"Turkmenistan", lang:"tk", langName:"Türkmençe" },
+  { nameCN:"瓦努阿图", nameEN:"Vanuatu", lang:"en", langName:"English" },
+  { nameCN:"危地马拉", nameEN:"Guatemala", lang:"es", langName:"Español" },
+  { nameCN:"委内瑞拉", nameEN:"Venezuela", lang:"es", langName:"Español" },
+  { nameCN:"文莱", nameEN:"Brunei", lang:"ms", langName:"Bahasa Melayu" },
+  { nameCN:"乌干达", nameEN:"Uganda", lang:"en", langName:"English" },
+  { nameCN:"乌克兰", nameEN:"Ukraine", lang:"uk", langName:"Українська" },
+  { nameCN:"乌拉圭", nameEN:"Uruguay", lang:"es", langName:"Español" },
+  { nameCN:"乌兹别克斯坦", nameEN:"Uzbekistan", lang:"uz", langName:"O'zbek" },
+  { nameCN:"西班牙", nameEN:"Spain", lang:"es", langName:"Español" },
+  { nameCN:"希腊", nameEN:"Greece", lang:"el", langName:"Ελληνικά" },
+  { nameCN:"新加坡", nameEN:"Singapore", lang:"en", langName:"English / 中文" },
+  { nameCN:"新西兰", nameEN:"New Zealand", lang:"en", langName:"English" },
+  { nameCN:"匈牙利", nameEN:"Hungary", lang:"hu", langName:"Magyar" },
+  { nameCN:"叙利亚", nameEN:"Syria", lang:"ar", langName:"العربية" },
+  { nameCN:"牙买加", nameEN:"Jamaica", lang:"en", langName:"English" },
+  { nameCN:"亚美尼亚", nameEN:"Armenia", lang:"hy", langName:"Հայերեն" },
+  { nameCN:"也门", nameEN:"Yemen", lang:"ar", langName:"العربية" },
+  { nameCN:"伊拉克", nameEN:"Iraq", lang:"ar", langName:"العربية" },
+  { nameCN:"伊朗", nameEN:"Iran", lang:"fa", langName:"فارسی" },
+  { nameCN:"以色列", nameEN:"Israel", lang:"he", langName:"עברית" },
+  { nameCN:"意大利", nameEN:"Italy", lang:"it", langName:"Italiano" },
+  { nameCN:"印度", nameEN:"India", lang:"hi", langName:"हिन्दी" },
+  { nameCN:"印度尼西亚", nameEN:"Indonesia", lang:"id", langName:"Bahasa Indonesia" },
+  { nameCN:"英国", nameEN:"United Kingdom", lang:"en", langName:"English" },
+  { nameCN:"约旦", nameEN:"Jordan", lang:"ar", langName:"العربية" },
+  { nameCN:"越南", nameEN:"Vietnam", lang:"vi", langName:"Tiếng Việt" },
+  { nameCN:"赞比亚", nameEN:"Zambia", lang:"en", langName:"English" },
+  { nameCN:"乍得", nameEN:"Chad", lang:"fr", langName:"Français" },
+  { nameCN:"智利", nameEN:"Chile", lang:"es", langName:"Español" },
+  { nameCN:"中非", nameEN:"Central African Republic", lang:"fr", langName:"Français" },
+  { nameCN:"中国", nameEN:"China", lang:"zh-CN", langName:"简体中文" },
+  { nameCN:"中国香港", nameEN:"Hong Kong", lang:"zh-TW", langName:"繁體中文" },
+  { nameCN:"中国台湾", nameEN:"Taiwan", lang:"zh-TW", langName:"繁體中文" },
+]
+COUNTRIES.sort((a, b) => a.nameCN.localeCompare(b.nameCN, 'zh'));
+
+// ============ 国旗映射（根据语言代码，部分代表性国家） ============
+const LANG_FLAGS = {
+  en: "🇬🇧", fr: "🇫🇷", es: "🇪🇸", de: "🇩🇪", it: "🇮🇹",
+  pt: "🇵🇹", ru: "🇷🇺", ar: "🇸🇦", zh: "🇨🇳", "zh-CN": "🇨🇳",
+  "zh-TW": "🇹🇼", ja: "🇯🇵", ko: "🇰🇷", th: "🇹🇭", vi: "🇻🇳",
+  id: "🇮🇩", ms: "🇲🇾", hi: "🇮🇳", bn: "🇧🇩", tr: "🇹🇷",
+  nl: "🇳🇱", pl: "🇵🇱", uk: "🇺🇦", cs: "🇨🇿", sk: "🇸🇰",
+  hu: "🇭🇺", ro: "🇷🇴", bg: "🇧🇬", sr: "🇷🇸", hr: "🇭🇷",
+  sl: "🇸🇮", lt: "🇱🇹", lv: "🇱🇻", et: "🇪🇪", fi: "🇫🇮",
+  sv: "🇸🇪", no: "🇳🇴", da: "🇩🇰", is: "🇮🇸", el: "🇬🇷",
+  he: "🇮🇱", ur: "🇵🇰", fa: "🇮🇷", sq: "🇦🇱", hy: "🇦🇲",
+  az: "🇦🇿", be: "🇧🇾", bs: "🇧🇦", ka: "🇬🇪", kk: "🇰🇿",
+  ky: "🇰🇬", lo: "🇱🇦", mk: "🇲🇰", mn: "🇲🇳", mt: "🇲🇹",
+  my: "🇲🇲", ne: "🇳🇵", si: "🇱🇰", so: "🇸🇴", sw: "🇰🇪",
+  tg: "🇹🇯", tk: "🇹🇲", tl: "🇵🇭", uz: "🇺🇿", ca: "🇦🇩",
+  am: "🇪🇹", km: "🇰🇭", rw: "🇷🇼", dv: "🇲🇻", mg: "🇲🇬", dz: "🇧🇹",
+};
+
+// ============ 国家选择器交互 ============
+const cw = document.getElementById('countryWrapper');
+const ci = document.getElementById('countryInput');
+const cd = document.getElementById('countryDropdown');
+const scn = document.getElementById('selectedCountryName');
+const scl = document.getElementById('selectedCountryLang');
+let selectedCountry = null;
+let highlightIdx = -1;
+
+function renderOptions(filter = '') {
+  const f = filter.toLowerCase().trim();
+  const filtered = f ? COUNTRIES.filter(c =>
+    c.nameCN.includes(filter) ||
+    c.nameEN.toLowerCase().includes(f) ||
+    c.langName.toLowerCase().includes(f)
+  ) : COUNTRIES;
+  highlightIdx = -1;
+  cd.innerHTML = filtered.length
+    ? filtered.map((c, i) =>
+        `<div class="option" data-idx="${i}" data-lang="${c.lang}" data-nameCN="${c.nameCN}" data-nameEN="${c.nameEN}" data-langname="${c.langName}">
+          <span>${highlightMatch(c.nameCN + ' ' + c.nameEN, f)}</span>
+          <span class="lang-tag">${c.langName}</span>
+        </div>`
+      ).join('')
+    : '<div class="no-match">未找到匹配的国家</div>';
+}
+
+function highlightMatch(text, filter) {
+  if (!filter) return text;
+  const re = new RegExp(`(${filter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return text.replace(re, '<strong style="color:#ff6b81">$1</strong>');
+}
+
+ci.addEventListener('focus', () => {
+  if (cd.children.length === 0) renderOptions();
+  cd.classList.add('show');
+});
+ci.addEventListener('input', () => {
+  renderOptions(ci.value);
+  cd.classList.add('show');
+});
+document.addEventListener('click', (e) => {
+  if (!cw.contains(e.target)) cd.classList.remove('show');
+});
+cd.addEventListener('click', (e) => {
+  const opt = e.target.closest('.option');
+  if (!opt) return;
+  selectCountry(opt.dataset);
+});
+ci.addEventListener('keydown', (e) => {
+  const opts = cd.querySelectorAll('.option');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    highlightIdx = Math.min(highlightIdx + 1, opts.length - 1);
+    updateHighlight(opts);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    highlightIdx = Math.max(highlightIdx - 1, 0);
+    updateHighlight(opts);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (highlightIdx >= 0 && opts[highlightIdx]) {
+      const opt = opts[highlightIdx];
+      selectCountry(opt.dataset);
+    } else if (opts.length > 0) {
+      selectCountry(opts[0].dataset);
+    }
+  } else if (e.key === 'Escape') {
+    cd.classList.remove('show');
+  }
+});
+function updateHighlight(opts) {
+  opts.forEach((o, i) => o.classList.toggle('highlight', i === highlightIdx));
+}
+function selectCountry(d) {
+  selectedCountry = { nameCN: d.namecn, nameEN: d.nameen, lang: d.lang, langName: d.langname };
+  ci.value = d.namecn;
+  scl.value = d.lang;
+  scn.textContent = `已选: ${d.namecn} (${d.nameen}) | 语言: ${d.langname} | 语言代码: ${d.lang}`;
+  scn.style.display = 'inline-block';
+  cd.classList.remove('show');
+  updateLocalLabels(d.lang, d.langname, d.lang);
+}
+
+function updateLocalLabels(lang, langName, langFull) {
+  const flag = LANG_FLAGS[langFull] || LANG_FLAGS[lang] || '🌐';
+  ['', '2', '3'].forEach(suffix => {
+    const el = document.getElementById('localFlag' + suffix);
+    const nm = document.getElementById('localLangName' + suffix);
+    if (el) el.textContent = flag;
+    if (nm) nm.textContent = langName;
+  });
+}
+
+// ============ Tab 切换 ============
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.result-card').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('card-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ============ 复制 ============
+function copyContent(id, btn) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = '&#x2705; 已复制';
+    showToast();
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '&#x1F4CB; 复制';
+    }, 2000);
+  });
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============ 翻译函数 ============
+async function translateText(text, targetLang) {
+  if (!targetLang || targetLang === 'en') return text;
+  try {
+    const resp = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`
+    );
+    if (!resp.ok) throw new Error('Translate failed');
+    const data = await resp.json();
+    if (data && data[0]) {
+      return data[0].map(seg => seg[0] || '').join('');
+    }
+    throw new Error('Empty response');
+  } catch (e) {
+    console.warn('Translation failed, falling back to English:', e);
+    return `[翻译暂时不可用，以下是英文原文]\n\n${text}`;
+  }
+}
+
+async function translateToEnglish(text) {
+  if (!text) return text;
+  const hasChinese = /[\u4e00-\u9fff]/.test(text);
+  if (!hasChinese) return text;
+  try {
+    const resp = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(text)}`
+    );
+    if (!resp.ok) throw new Error('Translate to EN failed');
+    const data = await resp.json();
+    if (data && data[0]) {
+      return data[0].map(seg => seg[0] || '').join('');
+    }
+    throw new Error('Empty response');
+  } catch (e) {
+    console.warn('Translate to English failed, using original:', e);
+    return text;
+  }
+}
+
+// ============ 模板生成 ============
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function generateFormal(data) {
+  const { product, sellingPoints, influencerType, followerTier, cooperationMethod, country } = data;
+  const spList = sellingPoints.split(/[,，;；、\n]/).filter(s => s.trim()).map(s => `• ${s.trim()}`).join('\n');
+
+  const subject = pick([
+    `Subject: Collaboration Opportunity – ${product}`,
+    `Subject: Brand Partnership Proposal – ${product}`,
+    `Subject: Exploring a Collaboration – ${product}`,
+    `Subject: Let's Work Together! ${product} x Your Channel`,
+  ]);
+
+  const greeting = pick([
+    'Dear Creator,',
+    'Dear Content Creator,',
+    'Hello!',
+    'Greetings,',
+  ]);
+
+  const opening = pick([
+    `I hope this message finds you well. My name is [Your Name], and I represent [Brand Name], a brand dedicated to delivering exceptional products to consumers worldwide.`,
+    `I hope you're having a great week. I'm [Your Name] from [Brand Name] — we create innovative products that people genuinely love.`,
+    `My name is [Your Name], and I'm reaching out from [Brand Name]. We specialize in creating high-quality products that stand out in the market.`,
+    `I'm [Your Name], part of the team at [Brand Name]. We've been following your content and are really impressed by what you do.`,
+  ]);
+
+  const bridge = pick([
+    `I came across your TikTok channel and was genuinely impressed by the quality of your content and the genuine connection you have built with your audience.`,
+    `I recently discovered your TikTok and wanted to say — your content is top-notch and your audience clearly trusts your recommendations.`,
+    `Your TikTok content caught our attention. The way you engage with your community and present products is truly authentic and inspiring.`,
+    `After reviewing your TikTok profile, we believe your content style and audience perfectly match what we're looking for in a brand partner.`,
+  ]);
+
+  const hook = {
+    'Beauty': [
+      'In particular, your beauty content aligns perfectly with our brand aesthetic.',
+      'Your makeup and skincare content has the kind of authenticity that makes viewers trust your picks.',
+      'As a beauty creator, your reviews carry real weight — and that is exactly the kind of voice we value.',
+      'Your beauty tutorials and honest reviews are exactly what our product needs to be showcased authentically.',
+    ],
+    'Lifestyle': [
+      'Your lifestyle content style would be a natural fit for showcasing our product.',
+      'Your daily vlogs and lifestyle content create the perfect environment for organically featuring our product.',
+      'The way you blend products into your everyday life makes your recommendations feel genuine and relatable.',
+      'Your lifestyle content has a warmth and authenticity that we believe would resonate perfectly with our brand.',
+    ],
+    'Mom & Baby': [
+      'As a trusted voice in parenting, your endorsement would mean a lot to our brand.',
+      'We admire how you share the real, unfiltered side of parenting — that honesty is exactly why parents trust you.',
+      'Your parenting tips and product recommendations are clearly valued by your community of fellow moms and dads.',
+      'As a mom creator, your audience relies on you for genuine product advice — and we would be honored to be part of that.',
+    ],
+    'Tech & Digital': [
+      'Your tech insights and honest reviews style is exactly what we are looking for.',
+      'Your gadget reviews are thorough and trustworthy — qualities that are rare and highly valuable in the tech space.',
+      'As a tech reviewer, your audience trusts you to separate the hype from the real deal. That credibility matters to us.',
+      'Your deep-dive tech content shows you really know your stuff. That level of expertise is exactly what we seek in a partner.',
+    ],
+    'Fashion': [
+      'Your fashion-forward content and personal style would beautifully complement our product.',
+      'Your outfit inspiration and style tips show a strong personal aesthetic that our product would slide right into.',
+      'We love your fashion sense — it is bold, authentic, and trendsetting. Our product would be a natural addition to your wardrobe content.',
+      'Your fashion hauls and styling videos are always on point. We would love to see how you would incorporate our product.',
+    ],
+    'Fitness & Health': [
+      'Your fitness and wellness content aligns strongly with our health-oriented product.',
+      'Your workout routines and health tips inspire so many people. Our product would be a great complement to your active lifestyle.',
+      'As a fitness creator, you understand what products actually help people reach their goals. We trust your judgment.',
+      'Your dedication to health and wellness is contagious. Our product fits naturally into the lifestyle you promote.',
+    ],
+    'Food': [
+      'Your food content and culinary expertise would be a perfect platform for our product.',
+      'Your recipes and kitchen content have us hooked. Our product would shine in the hands of someone with your culinary skills.',
+      'As a food creator, you know how to present products in a way that makes people want to try them immediately.',
+      'Your cooking videos are mouth-watering. We think our product could be the secret ingredient in your next creation.',
+    ],
+    'Travel': [
+      'Your travel adventures would provide an incredible backdrop for showcasing our product.',
+      'Your travel vlogs capture the spirit of exploration. Our portable product is the perfect companion for your next journey.',
+      'Your wanderlust-inducing content makes us want to pack our bags. Our product would be right at home in your travel kit.',
+      'As a travel creator, you know what gear makes the cut. We are confident our product would earn a spot in your backpack.',
+    ],
+    'Pet': [
+      'Your pet content and animal-loving community would be a wonderful fit for our product.',
+      'Your furry friends are adorable! We think our product could make playtime or care routines even better.',
+      'Pet parents trust your recommendations — and we believe our product would genuinely benefit your four-legged companions.',
+      'Your pet content brings so much joy. We would love to see our product become part of your daily pet care routine.',
+    ],
+    'Home & Decor': [
+      'Your home and decor aesthetic would beautifully showcase our product.',
+      'Your interior styling is stunning. Our product would fit right into the beautiful spaces you create.',
+      'As a home content creator, you have an eye for design that would make our product look its absolute best.',
+      'Your home transformations are inspiring. We would love to see how our product integrates into your carefully curated space.',
+    ],
+    'Education': [
+      'Your educational content and trusted expertise would give our product strong credibility.',
+      'Your ability to break down complex topics and earn audience trust is remarkable. That kind of credibility is invaluable.',
+      'As an educator on the platform, your recommendations are backed by knowledge — and that is the best endorsement we could ask for.',
+      'Your informative content helps people make smarter decisions. Our product would benefit from your analytical deep dive.',
+    ],
+    'Gaming': [
+      'Your gaming content and engaged community would be a great match for our product.',
+      'Your streams and game reviews have built an incredibly loyal community. We would love to reach that audience.',
+      'Gamers trust your gear recommendations — and our product could be the next essential in their setup.',
+      'Your gaming content is high-energy and fun. Our product would fit seamlessly into your streaming or review format.',
+    ],
+    'Automotive': [
+      'Your automotive content and gear-focused audience would appreciate our product.',
+      'Your car reviews and automotive content attract viewers who love quality gear. Our product would appeal directly to them.',
+      'Your audience is full of gearheads and enthusiasts who value quality — exactly the crowd we want to reach.',
+      'The automotive community trusts your opinions. A recommendation from you would mean serious credibility for our product.',
+    ],
+    'Finance': [
+      'Your finance insights and professional audience align well with our premium product.',
+      'Your audience values smart investments and quality purchases. Our product fits that mindset perfectly.',
+      'As a finance creator, you help people make better buying decisions. We would be honored to be part of that conversation.',
+      'Your content helps people spend wisely. We believe our product offers genuine value that your audience would appreciate.',
+    ],
+    'Entertainment': [
+      'Your entertaining content and broad reach would be perfect for our product.',
+      'Your charisma on camera is undeniable. We would love to see what you would do with our product in your creative hands.',
+      'Your content consistently goes viral for a reason — you know how to entertain. Our product could be the star of your next hit.',
+      'You have a gift for keeping viewers engaged. We are excited about the creative possibilities of a collaboration.',
+    ],
+    'Sports': [
+      'Your sports content and active audience would be an ideal match for our product.',
+      'Your athletic content and training tips inspire people to push harder. Our product supports that same active lifestyle.',
+      'Athletes and sports fans trust your gear picks. Our product is built for performance, just like your content.',
+      'Your game analysis and sports coverage attract a passionate audience. We would love for our product to be part of that world.',
+    ],
+  };
+  const hookText = pick((hook[influencerType] || ['Your content style resonates strongly with our target audience.']));
+
+  const productIntro = pick([
+    `We recently launched our ${product}, which stands out for:\n${spList}`,
+    `Let me tell you about our ${product}. Here is what makes it special:\n${spList}`,
+    `Our newest release — ${product} — has been getting great feedback. Key features include:\n${spList}`,
+    `I would love to introduce you to ${product}. Here is why people are loving it:\n${spList}`,
+  ]);
+
+  const tier = {
+    'under 10K': [
+      'With your highly engaged community, we believe this collaboration would bring tremendous value to both sides.',
+      'Your community may be growing, but the engagement is incredible — and that authenticity matters more than follower count.',
+      'We value genuine engagement over vanity metrics. Your community is the kind of audience every brand dreams of reaching.',
+    ],
+    '10K - 100K': [
+      'Given your impressive reach and influence, we believe this collaboration would create real impact.',
+      'Your audience trusts you, and that trust is the foundation of any great brand partnership.',
+      'You have built a solid community that values your opinion — and we want to be part of that conversation.',
+    ],
+    'over 100K': [
+      'Leveraging your substantial audience and trusted voice, this partnership has incredible potential.',
+      'With your reach and credibility, a collaboration could introduce our product to a massive, highly engaged audience.',
+      'Your platform has the scale and influence to drive real results — and we are excited about what we could achieve together.',
+    ],
+  };
+  const tierText = pick(tier[followerTier] || ['We are excited about the possibilities this collaboration could unlock.']);
+
+  const coop = {
+    'free sample': [
+      'Specifically, we would love to send you a complimentary sample for an honest review.',
+      'We would like to send you a free sample so you can experience the product firsthand and share your genuine thoughts.',
+      'No strings attached — we will ship you a sample, and you share your honest experience with your audience.',
+    ],
+    'commission': [
+      'We offer a competitive commission for every sale generated through your unique affiliate link.',
+      'You earn a generous commission on every purchase made through your personalized tracking link.',
+      'Our affiliate program offers attractive commission rates — you earn on every sale you drive.',
+    ],
+    'fixed fee': [
+      'We would like to propose a fixed-fee collaboration for a dedicated post featuring our product.',
+      'We have a budget set aside for paid collaborations and would love to discuss a rate that works for you.',
+      'We are prepared to offer a fixed payment for a dedicated piece of content showcasing our product.',
+    ],
+    'mixed': [
+      'We can send you a free sample and also offer commission on sales — giving you the best of both worlds.',
+      'We will ship you a sample so you can try it, and you also earn commission on every sale through your link.',
+      'Free product to test + commission on sales. No risk for you, and great earning potential.',
+    ],
+  };
+  const coopText = pick(coop[cooperationMethod] || ['We would love to collaborate with you.']);
+
+  const flexibility = pick([
+    'We are flexible regarding the creative direction — we trust your unique style and storytelling ability to present our product in a way that resonates best with your followers.',
+    'You know your audience better than anyone, so we give you full creative freedom to showcase the product in your authentic style.',
+    'No strict scripts or guidelines — just be yourself. We believe authentic content performs best, and you know what works for your audience.',
+    'Creative control is yours. We provide the product and key details, but the content direction is entirely up to you.',
+  ]);
+
+  const cta = pick([
+    'If this sounds interesting, I would be happy to share more details, including product specifications and collaboration terms. Please let me know your availability for a quick chat.',
+    'Would you be open to discussing this further? I can send over product details and collaboration terms at your convenience.',
+    'Let me know if you would like to explore this opportunity. I am happy to provide more information and answer any questions.',
+    'I would love to hear your thoughts. If you are interested, we can discuss the details and find an arrangement that works for both of us.',
+  ]);
+
+  const closing = pick([
+    'Looking forward to hearing from you.\n\nWarm regards,',
+    'Excited about the possibility of working together.\n\nBest regards,',
+    'Thank you for your time and consideration.\n\nSincerely,',
+    'Hope to connect soon!\n\nKind regards,',
+  ]);
+
+  return `${subject}
+
+${greeting}
+
+${opening}
+
+${bridge} ${hookText}
+
+${productIntro}
+
+${tierText} ${coopText}
+
+${flexibility}
+
+${cta}
+
+${closing}
+[Your Name]
+[Brand Name]
+[Contact Information]`;
+}
+
+function generateCasual(data) {
+  const { product, sellingPoints, influencerType, followerTier, cooperationMethod, country } = data;
+  const spList = sellingPoints.split(/[,，;；、\n]/).filter(s => s.trim()).map(s => `✨ ${s.trim()}`).join('\n');
+
+  const subject = pick([
+    `Subject: Love your content! Quick collab idea 💡`,
+    `Subject: Hey! Collab opp with ${product} 👋`,
+    `Subject: Your content is 🔥 — let's work together?`,
+    `Subject: ${product} x You? Let's chat! 🚀`,
+  ]);
+
+  const greeting = pick([
+    'Hey there!',
+    'Hey!',
+    'Hi!',
+    'Yo!',
+  ]);
+
+  const opening = pick([
+    `Been following your TikTok for a while now and honestly, your content is amazing.`,
+    `OK so I've been watching your TikToks and I'm kinda obsessed — your content is so good.`,
+    `Just wanted to say — your content is seriously underrated. Love what you do.`,
+    `Big fan of your content! Been following for a bit and your vibe is so refreshing.`,
+  ]);
+
+  const hook = {
+    'Beauty': [
+      'Your beauty content is fire 🔥 and our product would look amazing in your hands!',
+      'Your makeup skills are unreal. We have a product that would level up your beauty content even more.',
+      'Love your beauty tutorials! We think our product deserves a spot in your next GRWM.',
+    ],
+    'Lifestyle': [
+      'Love your lifestyle vibes — our product would fit right into your daily content.',
+      'Your day-in-the-life videos are so aesthetic. Our product would blend in perfectly.',
+      'Your lifestyle content has such a chill vibe. Our product would be a natural fit.',
+    ],
+    'Mom & Baby': [
+      'Your parenting content is so real and relatable — we think our product would be a hit with your community.',
+      'As a mom creator, you keep it 100% real. That authenticity is why your followers trust you — and why we want to work with you.',
+      'Love how you share the chaos and joy of motherhood. Our product could make those moments even better.',
+    ],
+    'Tech & Digital': [
+      "Your tech reviews are super honest and that's exactly the kind of creator we love working with.",
+      'You actually tell it like it is with gadgets. No fluff, no hype — that is the kind of review our product deserves.',
+      'Your unboxing videos are elite. We would love to see what you think of our product.',
+    ],
+    'Fashion': [
+      "Your style is on point 👌 We'd love to see how you'd rock our product!",
+      'Your outfit inspo is next level. We have a feeling our product would fit right into your aesthetic.',
+      'Your fashion content is always ahead of the curve. Our product is trendy too — match made in heaven?',
+    ],
+    'Fitness & Health': [
+      'Love your fitness journey content! Our product would be the perfect addition to your routine.',
+      'Your workout videos are motivating AF. Our product is designed for people who live an active lifestyle like you.',
+      'You take your health seriously — and so do we. Our product is built for people who care about quality.',
+    ],
+    'Food': [
+      'Your food content makes us hungry every time 🍽️ Our product would fit perfectly in your kitchen!',
+      'Your recipes are chef-level but approachable. Our product could be the kitchen gadget your audience needs.',
+      'Love watching you cook! Our product would be right at home in your kitchen setup.',
+    ],
+    'Travel': [
+      'Your travel content is pure wanderlust ✈️ Our product is the perfect travel companion!',
+      'Your travel vlogs are goals. Our compact product is made for adventurers like you.',
+      'Every traveler needs reliable gear. Our product is travel-tested and would be a great addition to your kit.',
+    ],
+    'Pet': [
+      'OMG your pets are adorable! 🐾 Our product would be a fun addition to your pet content.',
+      'Your fur babies are the cutest! We have a product that could make playtime or care routines even better.',
+      'Pet parents are the best community. Our product is pet-friendly and would be awesome for your content.',
+    ],
+    'Home & Decor': [
+      'Your home aesthetic is goals 🏠 Our product would look stunning in your space!',
+      'Your interior style is so cozy and curated. Our product would complement your aesthetic beautifully.',
+      'Love your home makeover content. Our product could be the perfect finishing touch to your space.',
+    ],
+    'Education': [
+      'Love your educational content — your audience trusts you and we trust your judgment!',
+      'You break things down in a way that actually makes sense. Our product could be a great case study for your audience.',
+      'Your content helps people learn and make smarter choices. That aligns perfectly with what our product offers.',
+    ],
+    'Gaming': [
+      'Your gaming content is epic 🎮 Our product would be a great addition to your setup or reviews.',
+      'Your streams are so entertaining. Our product could be the next accessory your viewers need in their setup.',
+      'Gamers know good gear. Our product is designed for performance — just like your gaming rig.',
+    ],
+    'Automotive': [
+      'Your car content is sick 🚗 Our gear-related product would fit right in!',
+      'Your automotive reviews are next level. Our product is built for car enthusiasts like your audience.',
+      'Car people appreciate quality engineering. Our product has that same attention to detail.',
+    ],
+    'Finance': [
+      'Love your finance tips! We think our product would appeal to your savvy audience.',
+      'Your money content helps people make smart decisions. Our product is a smart investment too.',
+      'Your audience values quality over quantity. That is exactly the kind of consumer our product is made for.',
+    ],
+    'Entertainment': [
+      'Your content is always so entertaining! Our product would be a fun feature in your videos.',
+      'You know how to keep an audience hooked. Imagine what you could do with our product in a creative skit.',
+      'Your energy is contagious. Our product could be the prop that takes your next video to viral status.',
+    ],
+    'Sports': [
+      'Your sports content is so motivating 💪 Our product would be perfect for your active lifestyle.',
+      'Your training content is inspiring. Our product supports peak performance — just like your workouts.',
+      'Athletes trust your tips. Our performance-oriented product would be a natural fit for your content.',
+    ],
+  };
+  const hookText = pick((hook[influencerType] || ['Your content is exactly the vibe we are looking for!']));
+
+  const productIntro = pick([
+    `Quick intro — I'm with [Brand Name] and we just launched our ${product}. Here's the cool stuff about it:\n${spList}`,
+    `Anyway, I'm from [Brand Name] and we have this new product — ${product}. Check it out:\n${spList}`,
+    `So I work with [Brand Name] and we recently dropped ${product}. Here is why people are obsessed:\n${spList}`,
+    `I should mention — I'm with [Brand Name]. Our latest product, ${product}, has some pretty awesome features:\n${spList}`,
+  ]);
+
+  const coop = {
+    'free sample': [
+      "We'd love to send you a free sample so you can try it out and share your honest thoughts.",
+      'Want a free sample? We will ship you one, no strings attached — just your genuine feedback.',
+      'How about we send you one for free — you try it, and if you like it, share it with your followers?',
+    ],
+    'commission': [
+      "We're running an affiliate program and would love to have you on board — you earn commission on every sale!",
+      'We have a sweet affiliate deal — you get paid for every sale that comes through your link. Easy money.',
+      'Join our affiliate program and start earning commission on every purchase your followers make.',
+    ],
+    'fixed fee': [
+      "We'd love to collaborate on a paid post — your content is 🔥 and we want in!",
+      'We have the budget for a paid collab. Your content is worth investing in!',
+      'Paid partnership opportunity! We value your content and are ready to pay for it.',
+    ],
+    'mixed': [
+      "We'll hook you up with a free sample AND you earn commission on sales — best of both worlds!",
+      'Free product + commission? Yes please! We send you a sample and you earn on every sale.',
+      'Two-for-one deal: we send you the product free, and you make money on every sale from your link.',
+    ],
+  };
+  const coopText = pick(coop[cooperationMethod] || ["We'd love to collaborate with you."]);
+
+  const flexibility = pick([
+    'No crazy requirements — just be yourself and do your thing. We are super flexible on creative direction because we honestly believe you know your audience better than anyone.',
+    'You do you. No strict briefs or scripts. We trust your creativity and just want authentic content.',
+    'Full creative freedom. We are not about those rigid brand guidelines — your authentic style is what works.',
+  ]);
+
+  const cta = pick([
+    'Sound good? Just reply here or DM me and let us make it happen! 🚀',
+    'Interested? Hit reply and we can get the ball rolling ASAP!',
+    'Let me know if you are down — would love to get this started! 💫',
+  ]);
+
+  const closing = pick([
+    'Cheers,',
+    'Talk soon!',
+    'Best,',
+    'Catch you later,',
+  ]);
+
+  return `${subject}
+
+${greeting}
+
+${opening} ${hookText}
+
+${productIntro}
+
+Anyway, ${coopText}. ${flexibility}
+
+${cta}
+
+${closing}
+[Your Name]
+[Brand Name]`;
+}
+
+function generateShort(data) {
+  const { product, sellingPoints, influencerType, followerTier, cooperationMethod, country } = data;
+  const spList = sellingPoints.split(/[,，;；、\n]/).filter(s => s.trim()).map(s => `• ${s.trim()}`).join('\n');
+
+  const subject = pick([
+    `Subject: Quick collab – ${product}`,
+    `Subject: ${product} collab? 🎯`,
+    `Subject: Partnership opp — ${product}`,
+  ]);
+
+  const opening = pick([
+    'Hi!',
+    'Hey!',
+    'Hello!',
+    'Hi there!',
+  ]);
+
+  const intro = pick([
+    `I'm from [Brand Name]. We have a new product — ${product} — and think you'd be a perfect fit.`,
+    `Quick one — I'm with [Brand Name]. Our ${product} just launched, and your channel came to mind immediately.`,
+    `I work with [Brand Name]. We just released ${product}. Your content style is exactly what we are looking for.`,
+    `[Brand Name] here. We have ${product} and we think your audience would love it.`,
+  ]);
+
+  const highlights = pick([
+    `Key highlights:\n${spList}`,
+    `Why people love it:\n${spList}`,
+    `The highlights:\n${spList}`,
+  ]);
+
+  const coop = {
+    'free sample': [
+      'Free sample for your honest review?',
+      'Want a free sample to try?',
+      'Free product — just share your honest opinion?',
+    ],
+    'commission': [
+      'Earn commission promoting our product?',
+      'Affiliate deal — you earn on every sale?',
+      'Make money through your affiliate link?',
+    ],
+    'fixed fee': [
+      'Paid collab — interested?',
+      'Fixed rate for a post — down?',
+      'We pay for your content — want in?',
+    ],
+    'mixed': [
+      'Free sample + commission — interested?',
+      'Free product AND you earn on sales?',
+      'Sample on us + commission on sales — deal?',
+    ],
+  };
+  const coopText = pick(coop[cooperationMethod] || ['Collab opportunity!']);
+
+  const cta = pick([
+    'Let me know if you\'re interested! 💫',
+    'Interested? Just reply! 🙌',
+    'DM or reply if keen! ✌️',
+    'Hit me back if this sounds good! 🎉',
+  ]);
+
+  return `${subject}
+
+${opening}
+
+${intro}
+
+${highlights}
+
+${coopText}
+
+${cta}
+
+[Your Name]
+[Brand Name]`;
+}
+
+// ============ 主流程 ============
+async function generate() {
+  // 获取输入
+  const productInput = document.getElementById('productInput').value.trim();
+  const influencerType = document.getElementById('influencerType').value;
+  const followerTier = document.getElementById('followerTier').value;
+  const cooperationMethod = document.getElementById('cooperationMethod').value;
+  const targetLang = selectedCountry ? selectedCountry.lang : null;
+  const countryNameEN = selectedCountry ? selectedCountry.nameEN : '';
+  const countryNameCN = selectedCountry ? selectedCountry.nameCN : '';
+  const langName = selectedCountry ? selectedCountry.langName : '';
+
+  // 验证
+  if (!productInput) { alert('请输入产品名称和卖点'); return; }
+  if (!influencerType) { alert('请选择达人类型'); return; }
+  if (!followerTier) { alert('请选择达人粉丝量级'); return; }
+  if (!cooperationMethod) { alert('请选择合作方式'); return; }
+  if (!selectedCountry) { alert('请选择目标国家'); return; }
+
+  // UI loading
+  const btn = document.getElementById('btnGenerate');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  const resultsArea = document.getElementById('resultsArea');
+  resultsArea.classList.add('show');
+
+  // 设置本地语言标签
+  updateLocalLabels(targetLang, langName, targetLang);
+
+  // 设置加载状态
+  const allZhIds = ['content-formal-zh', 'content-casual-zh', 'content-short-zh'];
+  const allLocalIds = ['content-formal-local', 'content-casual-local', 'content-short-local'];
+  [...allZhIds, ...allLocalIds].forEach(id => {
+    document.getElementById(id).textContent = '正在翻译中...';
+    document.getElementById(id).classList.add('loading-state');
+  });
+
+  // 解析产品名和卖点
+  let productName = productInput;
+  let sellingPoints = '';
+  const idx = productInput.search(/[-—–:：\n]/);
+  if (idx > 0) {
+    productName = productInput.substring(0, idx).trim();
+    sellingPoints = productInput.substring(idx + 1).trim();
+  } else {
+    const commaIdx = productInput.indexOf(',');
+    if (commaIdx > 0) {
+      productName = productInput.substring(0, commaIdx).trim();
+      sellingPoints = productInput.substring(commaIdx + 1).trim();
+    } else {
+      sellingPoints = productInput;
+    }
+  }
+
+  // 将产品名和卖点翻译为英文
+  let productNameEN = productName;
+  let sellingPointsEN = sellingPoints;
+  const hasChinese = /[\u4e00-\u9fff]/.test(productInput);
+  if (hasChinese) {
+    productNameEN = await translateToEnglish(productName);
+    sellingPointsEN = await translateToEnglish(sellingPoints);
+  }
+
+  const data = { product: productNameEN, sellingPoints: sellingPointsEN, influencerType, followerTier, cooperationMethod, country: countryNameEN };
+
+  // 生成英文版本
+  const formalEn = generateFormal(data);
+  const casualEn = generateCasual(data);
+  const shortEn = generateShort(data);
+
+  document.getElementById('content-formal-en').textContent = formalEn;
+  document.getElementById('content-casual-en').textContent = casualEn;
+  document.getElementById('content-short-en').textContent = shortEn;
+  document.getElementById('content-formal-en').classList.remove('loading-state');
+  document.getElementById('content-casual-en').classList.remove('loading-state');
+  document.getElementById('content-short-en').classList.remove('loading-state');
+
+  // 翻译到中文和本地语言（并行）
+  try {
+    const [formalZh, casualZh, shortZh, formalLocal, casualLocal, shortLocal] = await Promise.all([
+      translateText(formalEn, 'zh-CN'),
+      translateText(casualEn, 'zh-CN'),
+      translateText(shortEn, 'zh-CN'),
+      translateText(formalEn, targetLang),
+      translateText(casualEn, targetLang),
+      translateText(shortEn, targetLang),
+    ]);
+    document.getElementById('content-formal-zh').textContent = formalZh;
+    document.getElementById('content-casual-zh').textContent = casualZh;
+    document.getElementById('content-short-zh').textContent = shortZh;
+    document.getElementById('content-formal-local').textContent = formalLocal;
+    document.getElementById('content-casual-local').textContent = casualLocal;
+    document.getElementById('content-short-local').textContent = shortLocal;
+  } catch (e) {
+    console.error('Translation error:', e);
+  } finally {
+    [...allZhIds, ...allLocalIds].forEach(id => {
+      document.getElementById(id).classList.remove('loading-state');
+    });
+  }
+
+  btn.classList.remove('loading');
+  btn.disabled = false;
+
+  // 滚动到结果
+  resultsArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // 默认显示第一个tab
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.result-card').forEach(c => c.classList.remove('active'));
+  document.querySelector('.tab-btn[data-tab="formal"]').classList.add('active');
+  document.getElementById('card-formal').classList.add('active');
+}
+
+// ============ 初始化 ============
+document.addEventListener('DOMContentLoaded', () => {
+  renderOptions();
+});
+</script>
+
+</body>
+</html>
